@@ -4,7 +4,7 @@
 
 公開ページ：https://shezenyoudachi-hash.github.io/rugby-simulator/
 
-- 試合：80分間の試合を実況、勝率の動き、スタッツつきで観戦
+- 試合：立体のグラウンドで、パス、タックル、キック、スクラムなどの動きを、実況と勝率の動きつきで観戦
 - 節の予想：実際の日程に沿った勝率と予想スコア、的中数の記録
 - シーズン：予想勝点、上位6・優勝・10位以下の確率
 - チーム：オフの入れ替わりによる補正と、自分の見立てによる戦力の見直し
@@ -13,4 +13,6 @@
 
 ## 直し方
 
-`src/engine.js`（試合の計算とチームデータ）か `src/page.html`（画面）を編集し、`src` フォルダーで `python3 build.py` を実行すると `index.html` ができます。
+`src/engine.js`（試合の計算とチームデータ）か `src/page.html`（画面）、`src/anim.js`（選手とボールの動き）、`src/view3d.js`（立体表示）を編集し、`src` フォルダーで `python3 build.py` を実行すると `index.html` ができます。
+
+立体表示には [three.js](https://threejs.org/) r128（MITライセンス）をcdnjsから読み込んでいます。使えない環境では、上から見た表示になります。
