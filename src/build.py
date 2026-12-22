@@ -1,0 +1,3 @@
+p=open('page.html').read()
+p=p.replace('/*ENGINE*/',open('engine.js').read()).replace('/*M25*/',open('m25.json').read()).replace('/*R26*/',open('r26.json').read())
+open('../index.html','w').write(p)
