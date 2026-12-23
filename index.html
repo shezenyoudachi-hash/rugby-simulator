@@ -282,7 +282,7 @@ const dir=(sd,hf)=>(sd==0)==(hf==1)?1:-1,ab=(x,sd,hf)=>dir(sd,hf)>0?x:100-x;
 function form(e){const out=Array(30),bx=ab(e.x,e.s,e.half),d=dir(e.s,e.half),y=e.y,op=y<35?1:-1,k=e.k,j=(i,m)=>((i*37+Math.round(e.x*7+y*3))%11-5)/5*m;
  const put=(sd,n,x,yy)=>out[sd*15+n-1]=[Math.max(-5,Math.min(105,x)),Math.max(1,Math.min(69,yy))],a=e.s,f=1-e.s;
  const A=(n,back,yy)=>put(a,n,bx-d*back,yy),F=(n,fw,yy)=>put(f,n,bx+d*fw,yy);
- if(k=="ko"){for(let n=1;n<=15;n++){A(n,j(n,5)+(n>8?6:-3),[0,20,28,36,30,40,18,46,33,38,26,6,18,50,64,35][n]);put(f,n,50+d*(1+(n==15?14:n%3)),4+n*4.1)}return out}
+ if(k=="ko"){for(let n=1;n<=15;n++){A(n,Math.max(j(n,5)+(n>8?6:-3),d>0?bx-39.2:60.8-bx),[0,20,28,36,30,40,18,46,33,38,26,6,18,50,64,35][n]);put(f,n,50+d*(1+(n==15?14:n%3)),4+n*4.1)}return out}
  if(k=="scrum"){const P=[0,-2.2,0,2.2,-1.1,1.1,-3.3,3.3,0],B=[0,1.3,1.3,1.3,2.9,2.9,2.7,2.7,4.4];for(let n=1;n<9;n++){A(n,B[n],y+P[n]);F(n,B[n],y-P[n])}A(9,5,y+3*op);F(9,1,y-5*op)}
  else if(k=="lo"||k=="maul"){const e0=y<35?1:-1,ed=y<35?3:67;for(let n=1;n<9;n++){if(k=="maul"){A(n,1.5+(n%3)*1.4,y+(n%4-1.5)*1.6);F(n,1+(n%3)*1.3,y-(n%4-1.5)*1.6)}else{A(n,1,n==2?ed-2*e0:ed+(3+n*1.7)*e0);F(n,1,n==2?ed+1.5*e0:ed+(3+n*1.7)*e0)}}A(9,4,ed+9*e0);F(9,5,ed+8*e0)}
  else{for(let n=1;n<9;n++){A(n,1+(n%4)*1.8+Math.abs(j(n,1)),y+(n-4.5)*3.1*(n%2?1:-1)+j(n,2));F(n,1.6+(n%2)*1.1,y+(n-4.5)*3.6+j(n,1))}A(9,1.8,y+1.8*op);F(9,7,y+3*op)}
@@ -381,7 +381,7 @@ function clip(e,cut){
   else{formAll({...base,x:Math.min(97,base.x)},.6,[w]);go(w,B0.x-d*2.2,B0.y+(E.y>B0.y?2:-2),.4,12);const t=chain(w,{x:X,y:B0.y}),y=B0.y+cl(E.y-B0.y,-7,7),tc=t+.75;at(t-.1,()=>go(w,X,y,.85,11));tackle(tc-.1,X-d*1.3,y,3);near(A,X,y,2,[w],0,8).forEach((i,q)=>{go(i,X-d*2,y+q*1.4-.7,tc,12);at(tc-.2,()=>{pl[i].q.bend=.8;pl[i].q.bind=1})});finish(tc-.35,w,y,9)}}
  else if(k=="to"){const O=F,w=I(O,m.c||8),j=I(A,m.w||7),X=E.x,b2={k:"ph",s:1-a,x:ab(B0.x,1-a,e.half),y:B0.y,half:e.half},dd=-d;formAll(b2,.9,[w,j]);go(w,B0.x-dd*3.5,(B0.y+E.y)/2,.45,12);at(.02,()=>{if(ball.hold==null)hold(I(O,9))});if(ball.hold!=w)at(.35,()=>pass(w,.32));at(.65,()=>go(w,X,E.y,.6,11));near(A,X,E.y,1,[j]).forEach(i=>{go(i,X+dd*.9,E.y,1.2,12);at(1.2,()=>pl[i].q.fall=.9)});at(1.25,()=>{pl[w].q.fall=1;shake=.5});at(1.42,()=>ground(X-dd*.4,E.y));at(.8,()=>go(j,X+dd*.5,E.y+.5,.8,12));at(1.5,()=>{pl[j].q.bend=1;pl[j].q.low=1;pl[j].fy=dd*-1});at(1.75,()=>{pl[j].q.drv=.6;shake=.3});near(O,X,E.y,2,[w],0,8).forEach((i,q)=>at(1.3,()=>{go(i,X-dd*(1.1+q*.4),E.y-.5+q,.5,12);pl[i].q.bend=.95;pl[i].q.bind=1;pl[i].q.drv=1}));at(2.2,()=>{hold(j);pl[j].q.low=0;pl[j].q.drv=0;pl[j].fy=null;pl[j].q.bend=.2;go(j,X-dd*-1.8,E.y+2.2,.7,8)});c.hit=2.2;c.T=3}
  else if(k=="err"){const w=I(A,m.w||8);formAll(base,1,[w]);go(w,B0.x-d*4,B0.y+(E.y-B0.y)*.5,.5,12);const t=chain(w,E);at(t-.1,()=>go(w,pl[w].x+d*4,E.y,.9,8));at(t+.02,()=>{const p=pl[w];fly({x:p.x+d*3.2,y:p.y+1.2},.45,.9,.18,()=>fly({x:ball.x+d*1,y:ball.y+.8},.3,.35,.18,()=>ground(ball.x,ball.y)));p.q.up=.45});c.hit=t+.3;c.T=t+1.3}
- else if(k=="kick"){const K=I(A,m.w||10),t=m.ty,nine=I(A,9),hi=t=="high",dep=K==nine?.9:t=="cross"?6:9;formAll(base,.9,[K]);go(K,B0.x-d*dep,B0.y+(K==nine?0:(B0.y<35?4:-4)),.5,12);let tk=.75;
+ else if(k=="kick"){const K=I(A,m.w||10),t=m.ty,nine=I(A,9),hi=t=="high",dep=K==nine?.9:t=="cross"?6:9;formAll(base,.9,[K]);go(K,B0.x-d*dep,B0.y+(K==nine?0:(B0.y<35?4:-4)),.5,12);let tk=.75;[11,14,13].forEach((n,q)=>{const i=I(A,n);if(i!=K&&!pl[i].lock)go(i,B0.x-d*(dep+1.2+q*.4),[B0.y-9,B0.y+9,B0.y+4][q],.75,12)});
   if(ball.hold!=K&&K!=nine){at(.3,()=>{if(ball.hold==null)hold(nine)});at(.4,()=>pass(K,.4));tk=1.15}else at(.25,()=>hold(K));
   const L={x:E.x,y:t=="touch"?(E.y<35?-2:72):E.y},T=cl(1.1+hyp(L.x-B0.x,L.y-B0.y)/32,1.3,2.5)*(hi?1.12:1),h={high:19,touch:12,long:15,cross:7}[t]||12;
   at(tk-.12,()=>{pl[K].q.kick=1;pl[K].fy=null});at(tk,()=>{ball.z=.8;fly(L,T,h,t=="touch"?.2:hi?2:1.3)});at(tk+.35,()=>pl[K].q.kick=0);
@@ -389,8 +389,26 @@ function clip(e,cut){
    if(nx)formAll(nx,T+1,[r,win,...ch]);ch.forEach((i,q)=>i!=win&&go(i,L.x-d*(1.6+q*3),cl(L.y+(q-1)*2,2,68),T+.1+q*.2,12.5));if(t!="touch"){go(r,L.x+d*(win!=null?.7:0),L.y,T,14);if(win!=null)go(win,L.x-d*.2,L.y,T,15);
     at2(T-.32,()=>{if(hi){pl[r].q.jump=win!=null?.6:.9;pl[r].q.up=.9;const o=win??ch[0];pl[o].q.jump=1.1;pl[o].q.up=1}});at2(T+.02,()=>{const g=win??r,t0=c.t,T0=c.T;if(hyp(pl[g].x-ball.x,pl[g].y-ball.y)<1.4)return take(g);if(!ball.fl)set(ball.x,ball.y);c.Te=T0;c.T=1e9;c.watch=()=>{go(g,ball.x,ball.y,.2,13);const D=hyp(pl[g].x-ball.x,pl[g].y-ball.y);if(D<1.1||c.t-t0>2.5){c.watch=null;hold(g);c.T=c.t+.5}}});at2(T+.12,()=>pl.forEach(p=>{p.q.jump=0;p.q.up=0}))}});
   c.hit=tk+T;c.T=tk+T+.55;c.cam="wide"}
- else if(k=="pen"){if(m.tap){const n=I(A,9);formAll(base,.7,[n]);go(n,B0.x,B0.y,.4,12);at(.5,()=>{hold(n);go(n,B0.x+d*3,B0.y,.6,9)});c.T=1.3;c.hit=.4}
-  else{const K=I(A,10);formAll({...base,x:Math.max(4,base.x-4)},.9,[K]);go(K,B0.x-d*3,B0.y+(35-B0.y)*.06,.6,12);at(.02,()=>ground(B0.x,B0.y));at(.7,()=>go(K,B0.x-d*.4,B0.y,.45,8));at(1.05,()=>pl[K].q.kick=1);const L={x:E.x,y:E.y<35?-3:73},T=cl(1.2+hyp(L.x-B0.x,L.y-B0.y)/34,1.3,2.3);at(1.15,()=>fly(L,T,13,.2));at(1.5,()=>pl[K].q.kick=0);at(1.3,()=>formAll({k:"lo",s:a,x:e.x,y:E.y,half:e.half},T+.6));c.T=1.15+T+.35;c.hit=.4;c.cam="wide"}}
+ else if(k=="pen"){
+  // 競技規則20条：相手はマークから10m（手前にゴールラインがあればそこ）まで下がる。味方はボールより後ろ。そろうまで蹴らない
+  const K=I(A,m.tap?9:10),M={...B0},ty={},gl=x=>d>0?x:100-x,mk=gl(M.x),line=ab(Math.min(101.4,mk+10.9),a,e.half),side=E.y<35?-1:1;
+  at(.02,()=>set(M.x,M.y));pl.forEach((p,i)=>{p.lk="ball"});
+  // 相手：前の列は10mの線にそろえ、11・14・15番は蹴り返しに備えて深く
+  for(let n=1;n<=15;n++){const i=I(F,n),deep=!m.tap&&(n==15||n==(side<0?11:14))&&mk<72,row=n==15?[line+d*Math.min(22,Math.max(0,96-mk-11)),35+side*14]:deep?[line+d*Math.min(16,Math.max(0,94-mk-11)),35+side*27]:[line+d*(n%3)*.5,cl(M.y+(n-7.5)*4.1,3,67)];go(i,row[0],row[1],1.7,Math.max(8.5,hyp(pl[i].x-row[0],pl[i].y-row[1])/2.6));ty[i]=row}
+  // 蹴る側：ラインアウトに並ぶFWはタッチライン寄り、BKは逆側。全員ボールより後ろ
+  for(let n=1;n<=15;n++){const i=I(A,n);if(i==K)continue;const fw=n<9;go(i,M.x-d*(m.tap?2+(n%4)*1.5:3+(n%4)*1.7+(fw?0:3)),cl(m.tap?M.y+(n-8)*3.4:fw?M.y+side*(3+n*1.9):M.y-side*(4+(n-8)*4.6),3,67),1.5,8.5);ty[i]=[pl[i].tx,pl[i].ty]}
+  go(K,M.x-d*2.6,M.y-side*.8,.8,9);
+  const ok=()=>{let y=1;for(let n=1;n<=15;n++){const p=pl[I(A,n)],q=pl[I(F,n)];if(!p.off&&I(A,n)!=K&&(p.x-M.x)*d>-.6)y=0;if(!q.off&&gl(q.x)<Math.min(99.9,mk+10))y=0}return y};
+  c.T=c.hit=1e9;c.Te=m.tap?2.6:4.6;at(.9,()=>{const t0=c.t;c.hit=c.t;c.watch=()=>{
+   for(let n=1;n<=15;n++){const i=I(F,n),p=pl[i];if(gl(p.x)<Math.min(99.9,mk+10.2))go(i,ty[i][0],ty[i][1],.4,pl[i].vm);const o=I(A,n);if(o!=K&&(pl[o].x-M.x)*d>-1)go(o,...ty[o],.4,Math.max(9.5,pl[o].vm))}
+   if(!ok()&&c.t-t0<6)return;c.watch=null;
+   if(m.tap){go(K,M.x-d*.2,M.y,.25,6);at2(.25,()=>{hold(K);pl[K].q.kick=.35});at2(.45,()=>{pl[K].q.kick=0;pl[K].lk=null;go(K,M.x+d*3.2,M.y,.7,8)});c.T=c.t+1.05;return}
+   // パント：マークの後ろで構え、踏み込んで蹴る
+   hold(K);pl[K].lk=null;pl[K].fy=d;at2(.45,()=>go(K,M.x-d*.7,M.y-side*.1,.35,6));at2(.72,()=>pl[K].q.kick=1);
+   const L={x:E.x,y:side<0?-3:73},T=cl(1.2+hyp(L.x-M.x,L.y-M.y)/34,1.3,2.3);
+   at2(.82,()=>{fly(L,T,13,.2);pl.forEach(p=>p.lk="ball")});at2(1.2,()=>{pl[K].q.kick=0;pl[K].fy=null});
+   // 蹴ったあとで初めて、両チームがラインアウトの位置へ動く
+   at2(1.05,()=>formAll({k:"lo",s:a,x:e.x,y:side<0?3:67,half:e.half},T+1.1));c.T=c.t+.82+T+.4}});c.cam=m.tap?"play":"wide"}
  else if(k=="ko"){if(m.won){const w=near(A,B0.x,B0.y,1)[0];go(w,B0.x,B0.y,.5,12);at(.5,()=>{hold(w)});formAll(base,1.2,[w]);c.T=1.4;c.hit=.5}
   else{const K=I(F,10);formAll({...e},1,[],1);set(50,35);put(K,50+d*4,35);at(.35,()=>go(K,50+d*.5,35,.6,8));at(.85,()=>pl[K].q.kick=1);at(.95,()=>{const r=near(A,E.x,E.y,1)[0];fly(r,2.1,17,1.8,()=>{hold(r);pl.forEach(p=>p.q.up=0)});go(r,E.x,E.y,1.9,11);for(let i=0;i<15;i++)if(i!=9)go(F+i,E.x+d*(7+i%4*1.5),pl[F+i].y*.55+E.y*.45,2.6,9.5);at2(1.75,()=>pl[r].q.up=.8)});at(1.3,()=>pl[K].q.kick=0);c.T=3.4;c.hit=.6;c.cam="wide"}}
  else if(k=="scrum"){const f={...e,x:cl(e.x,5,95),y:cl(e.y,9,61)},X=ab(f.x,a,e.half);formAll(f,1,[],1);const P=[...Array(8).keys()],push=m.r*d;P.forEach(i=>{for(const b of[A,F]){const p=pl[b+i];p.q.bend=p.p.bend=1;p.q.bind=p.p.bind=1;p.fy=b==A?d:-d}});const n=I(A,9);put(n,X-d*.4,f.y+3.3);take(n);at(.7,()=>{pl[n].q.bend=.5;fly({x:X-d*.6,y:f.y},.35,.1,.2,()=>go(n,X-d*5.2,f.y+1.2,.8,9))});

@@ -173,7 +173,7 @@ const dir=(sd,hf)=>(sd==0)==(hf==1)?1:-1,ab=(x,sd,hf)=>dir(sd,hf)>0?x:100-x;
 function form(e){const out=Array(30),bx=ab(e.x,e.s,e.half),d=dir(e.s,e.half),y=e.y,op=y<35?1:-1,k=e.k,j=(i,m)=>((i*37+Math.round(e.x*7+y*3))%11-5)/5*m;
  const put=(sd,n,x,yy)=>out[sd*15+n-1]=[Math.max(-5,Math.min(105,x)),Math.max(1,Math.min(69,yy))],a=e.s,f=1-e.s;
  const A=(n,back,yy)=>put(a,n,bx-d*back,yy),F=(n,fw,yy)=>put(f,n,bx+d*fw,yy);
- if(k=="ko"){for(let n=1;n<=15;n++){A(n,j(n,5)+(n>8?6:-3),[0,20,28,36,30,40,18,46,33,38,26,6,18,50,64,35][n]);put(f,n,50+d*(1+(n==15?14:n%3)),4+n*4.1)}return out}
+ if(k=="ko"){for(let n=1;n<=15;n++){A(n,Math.max(j(n,5)+(n>8?6:-3),d>0?bx-39.2:60.8-bx),[0,20,28,36,30,40,18,46,33,38,26,6,18,50,64,35][n]);put(f,n,50+d*(1+(n==15?14:n%3)),4+n*4.1)}return out}
  if(k=="scrum"){const P=[0,-2.2,0,2.2,-1.1,1.1,-3.3,3.3,0],B=[0,1.3,1.3,1.3,2.9,2.9,2.7,2.7,4.4];for(let n=1;n<9;n++){A(n,B[n],y+P[n]);F(n,B[n],y-P[n])}A(9,5,y+3*op);F(9,1,y-5*op)}
  else if(k=="lo"||k=="maul"){const e0=y<35?1:-1,ed=y<35?3:67;for(let n=1;n<9;n++){if(k=="maul"){A(n,1.5+(n%3)*1.4,y+(n%4-1.5)*1.6);F(n,1+(n%3)*1.3,y-(n%4-1.5)*1.6)}else{A(n,1,n==2?ed-2*e0:ed+(3+n*1.7)*e0);F(n,1,n==2?ed+1.5*e0:ed+(3+n*1.7)*e0)}}A(9,4,ed+9*e0);F(9,5,ed+8*e0)}
  else{for(let n=1;n<9;n++){A(n,1+(n%4)*1.8+Math.abs(j(n,1)),y+(n-4.5)*3.1*(n%2?1:-1)+j(n,2));F(n,1.6+(n%2)*1.1,y+(n-4.5)*3.6+j(n,1))}A(9,1.8,y+1.8*op);F(9,7,y+3*op)}
