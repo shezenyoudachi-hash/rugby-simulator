@@ -54,8 +54,11 @@ function clip(e,cut){
   at3(1.15,()=>{const t0=c.t;c.watch=()=>{const n=half9(w);if(n==null||c.t-t0>1.6){c.watch=null;fin2(0);return}go(n,bx-d*.85,by+(y<35?-.35:.35),.18,12.5);if(hyp(pl[n].x-bx,pl[n].y-by)<1.7){c.watch=null;pl[n].q.bend=.85;pl[n].q.low=1;pl[n].lk="ball";fin2(.3)}}});
   const fin2=q=>{RK={x:bx,y:by,a:A,A:R.filter(i=>i!=nxW),D:[J,G[0]].filter(i=>i!=null),dn:[w]};c.T=c.t+q}};
  // 走る選手とタックラーが実際にぶつかるまで寄せ、当たった瞬間から接点を始める
- const engage=(t,w,X,y,dr,T)=>{c.T=1e9;c.Te=t+2;at(t,()=>{const t0=c.t,[t1]=T;T.forEach((i,q)=>{pl[i].lk=w;pl[i].q.bind=.6;pl[i].q.bend=q?.3:.5});c.watch=()=>{const p=pl[w];T.forEach((i,q)=>go(i,p.x+d*(.8+q*.12)+p.vx*.16,p.y+(q?.75:-.12)+p.vy*.16,.16,12.5));go(w,X+d*(c.t-t0>.4?2:.4),y,.3,c.t-t0>.4?6:10);
-   if(hyp(pl[t1].x-p.x,pl[t1].y-p.y)<1.25||c.t-t0>1.8){c.watch=null;pl[t1].q.bend=.9;T.forEach(i=>pl[i].q.bind=1);breakdown(c.t,w,p.x+d*dr,p.y,dr,T)}}})};
+ const engage=(t,w,X,y,dr,T,then)=>{c.T=1e9;c.Te=t+2;at(t,()=>{const t0=c.t,[t1]=T;T.forEach((i,q)=>{pl[i].lk=w;pl[i].q.bind=.6;pl[i].q.bend=q?.3:.5});c.watch=()=>{const p=pl[w];T.forEach((i,q)=>go(i,p.x+d*(.8+q*.12)+p.vx*.16,p.y+(q?.75:-.12)+p.vy*.16,.16,12.5));go(w,X+d*(c.t-t0>.4?2:.4),y,.3,c.t-t0>.4?6:10);
+   if(hyp(pl[t1].x-p.x,pl[t1].y-p.y)<1.25||c.t-t0>1.8){c.watch=null;pl[t1].q.bend=.9;T.forEach(i=>pl[i].q.bind=1);then?then(p):breakdown(c.t,w,p.x+d*dr,p.y,dr,T)}}})};
+ // 転がったボールを追いついた選手が拾う
+ const gather=(g,then)=>{const t0=c.t;c.T=1e9;c.Te=c.t+1.5;c.watch=()=>{go(g,ball.x,ball.y,.2,13);if(hyp(pl[g].x-ball.x,pl[g].y-ball.y)<1.1||c.t-t0>3){c.watch=null;hold(g);then()}}};
+ const ready9=(w,lim)=>{const sx=pl[w].tx,sy=pl[w].ty;at(.12,()=>{const t0=c.t;c.pw=dt=>{const D=hyp(pl[w].x-sx,pl[w].y-sy);if(D<lim||c.t-t0>2.8){c.pw=null;return}late(c,dt);go(w,sx,sy,.3,13)}})};
  // 球を出す人：9番が倒れているか組んでいるときは、近くの別の選手
  const half9=ex=>{const n=I(A,9),p=pl[n];return n!=ex&&!p.off&&p.p.fall<.5&&!(p.lock>c.t)?n:near(A,ball.x,ball.y,1,[ex,nxW])[0]},at2=(q,f)=>c.acts.push([c.t+q,f]);
  // 9番→（10番→12番→）走る選手へつなぐ。戻り値はボールが届く時刻
@@ -68,7 +71,24 @@ function clip(e,cut){
  const tackle=(t,x,y,n,ex=[])=>{const D=near(F,x,y,n,ex);D.forEach((i,q)=>{go(i,x+d*(.9+q*.3),y+(q?.8:-.1),t,12);at(t-.12,()=>{pl[i].q.bend=.9;pl[i].q.bind=1});at(t+.05,()=>{if(q<2)pl[i].q.fall=.9})});return D};
  if(cut&&!["scrum","lo","maul","ko","pg","con","miss"].includes(k)){const b=c.from||e.from;if(b){set(b.x,b.y);B0.x=b.x;B0.y=b.y;formAll({k:"ph",s:a,x:ab(b.x,a,e.half),y:b.y,half:e.half},1,[],1);}}
  const base={k:"ph",s:a,x:ab(B0.x,a,e.half),y:B0.y,half:e.half};
- if(k=="ph"){const w=I(A,m.w||8),g=m.g??1,X=d*(E.x-B0.x)<-3?B0.x-d*1:E.x,wide=Math.abs(E.y-B0.y),dr=g<0?-.9:g>3?1.1:.5,Xc=X-d*dr,pg=rk&&m.w<=8&&wide<5&&(e.t|0)%2==0,yE=pg?B0.y+cl(E.y-B0.y,-2.2,2.2):E.y;let t;pl[w].lock=0;
+ const wing=m.wp||m.ty=="chip"||m.how=="chip";
+ if(wing){ // WTBの選択：ライン際を走る／ためを作る／裏へショートキック
+  const w=I(A,m.w||14),side=E.y>35?1:-1,y=m.out&&m.ty?(side>0?66:4):m.wp=="line"&&m.out?(side>0?66.5:3.5):E.y,n10=I(A,10)==w?I(A,12):I(A,10),n12=I(A,12)==w?I(A,13):I(A,12),far=Math.abs(y-B0.y)>13;pl[w].lock=0;
+  formAll(base,1,[w]);go(w,B0.x-d*(far?9.5:6.5),y,.6,12);const G={x:B0.x,y},t=chain(w,G,far?[n10,n12]:[n10]);go(w,B0.x-d*(far?9.5:6.5),y,.7,12.5);ready9(w,3.5);c.cam=m.ty||m.how?"wide":"play";
+  // 味方の上がり：近い3人が内側から寄る。SHも追う
+  const come=(x,T)=>{const S3=near(A,x,y,3,[w,nxW,I(A,9)],0,13);S3.forEach((i,q)=>go(i,x-d*(1.8+q*.8),y-side*(1+q*1.5),T+q*.12,11));if(!pl[I(A,9)].lock||pl[I(A,9)].lock<c.t)go(I(A,9),x-d*3,y-side*2.5,T+.3,12);return S3};
+  if(m.wp=="line"){const X=E.x;at(t-.1,()=>{const run=cl(Math.abs(X-pl[w].x)/8.8,.5,2.2),T=near(F,X,y,2);go(w,X,y,run,11.5);T.forEach((i,q)=>go(i,X+d*(1.6+q*.4),y-side*(1+q*1.1),run*.9,12));const S3=come(X,run+.45);formAll({...base,x:ab(X,a,e.half),y},run+1.3,[w,...T,...S3,I(A,9)]);
+    engage(c.t+Math.max(.15,run-.35),w,X,y,.7,T,m.out?p=>{const yo=side>0?73:-3;shake=.6;c.hit=c.t+.5;go(w,p.x+d*1.2,yo,.6,7);T.forEach((i,q)=>{pl[i].q.bend=.8;pl[i].q.drv=1;go(i,p.x+d*(1.2-q*.7),yo-side*1,.6,7)});at2(.45,()=>{pl[w].q.fall=1;pl[T[0]].q.fall=.9});at2(.75,()=>ground(ball.x,ball.y));c.T=c.t+1.5}:null)});c.hit=t+.4}
+  else if(m.wp=="hold"){const X=E.x;at(t-.1,()=>{const T=near(F,X,y,2);T.forEach((i,q)=>go(i,X+d*(2.6+q*.5),y-side*(.4+q*1.6),.8,10));go(w,X-d*2.2,y,.75,8);const S3=come(X-d*.5,1.35);formAll({...base,x:ab(X,a,e.half),y},1.9,[w,...T,...S3,I(A,9)]);
+    at2(.7,()=>{pl[w].lk=n12;pl[w].q.bend=.25;go(w,X-d*1.5,y-side*.6,.75,1.6)});at2(1.4,()=>{pl[w].lk=null});engage(c.t+1.4,w,X,y,.4,T)});c.hit=t+.6}
+  else{ // ショートキック
+   const isT=k=="try",xT=d>0?B0.x:100-B0.x,L={x:isT?ab(Math.min(97.5,xT+21),a,e.half):E.x,y:m.out?(side>0?71.6:-1.6):y};
+   at(t-.1,()=>go(w,B0.x-d*2.2,y,.75,11));at(t+.55,()=>{pl[w].q.kick=1});at(t+.66,()=>{const D=hyp(L.x-ball.x,L.y-ball.y),T=cl(.75+D/24,.9,1.9);ball.z=.6;fly(L,T,3.2+D*.09,.18,()=>set(L.x,L.y));
+     const cov=near(F,L.x,L.y,2,[],8),won=isT||m.win;go(w,L.x-d*(m.out?1:.2),cl(L.y,1.5,68.5),T+(won?.05:.5),13.5);cov.forEach((i,q)=>go(i,L.x+d*(won?-1.5-q*2:q*2),cl(L.y,2,68)-side*(won?2:q*1.5),T+(won?.5:.02),13));
+     const S3=near(A,L.x,L.y,3,[w],0,13);S3.forEach((i,q)=>go(i,L.x-d*(5+q*2),y-side*(2+q*2),T+.8,10));formAll({k:"ph",s:won||m.out?a:1-a,x:ab(L.x,won||m.out?a:1-a,e.half),y:cl(L.y,3,67),half:e.half},T+1.6,[w,...cov,...S3]);
+     if(m.out){c.T=c.t+T+.7;c.hit=c.t+T}else{c.T=1e9;c.Te=c.t+T+1;at2(T+.03,()=>gather(won?w:cov[0],()=>{if(isT)finish(c.t+.05,w,y,12);else{c.hit=c.t;c.T=c.t+.6}}))}});
+   at(t+1,()=>{pl[w].q.kick=0});c.hit=c.T=1e9;c.Te=t+3}}
+ else if(k=="ph"){const w=I(A,m.w||8),g=m.g??1,X=d*(E.x-B0.x)<-3?B0.x-d*1:E.x,wide=Math.abs(E.y-B0.y),dr=g<0?-.9:g>3?1.1:.5,Xc=X-d*dr,pg=rk&&m.w<=8&&wide<5&&(e.t|0)%2==0,yE=pg?B0.y+cl(E.y-B0.y,-2.2,2.2):E.y;let t;pl[w].lock=0;
   if(pg){formAll(base,1,[w]);go(w,B0.x-d*1,B0.y,.35,12);pl[w].lk="ball";at(.3,()=>{pl[w].q.bend=.9;pl[w].q.low=1});at(.52,()=>{hold(w);pl[w].q.low=0;pl[w].q.bend=.55;pl[w].lk=null});t=.6}
   else{formAll(base,1,[w]);go(w,B0.x-d*(m.w>8?6.5:4.6),B0.y+(E.y-B0.y)*.62,.55,12);t=chain(w,E)}
   const tc=t+Math.max(.42,Math.min(.95,hyp(Xc-B0.x+d*4,(E.y-B0.y)*.35)/8.5)),T=near(F,X,yE,2);T.forEach((i,q)=>go(i,X+d*(2.2+q*.4),yE+(q?1.1:-.1),tc*.8,12));if(w!=I(A,9))at(t+.05,()=>{const n=I(A,9);if(!pl[n].lock||pl[n].lock<c.t)go(n,X-d*2.2,yE+(B0.y>yE?.8:-.8),tc-t+.7,12)});
@@ -90,7 +110,7 @@ function clip(e,cut){
    at(t+.5,()=>{shake=.45;pl[c1].q.bend=.55;pl[c1].q.drv=1});at(t+.62,()=>pass(w,.26));at(t+1.05,()=>{pl[c1].q.fall=1;pl[c1].q.drv=0;miss.forEach(i=>pl[i].q.fall=.9)});t+=.88}
   else{G={x:B0.x+d*2.5,y:B0.y+(E.y-B0.y)*.6};go(w,B0.x-d*6,B0.y+(E.y-B0.y)*.45,.5,12);t=chain(w,G);miss=near(F,G.x,G.y,2);miss.forEach((i,q)=>{go(i,G.x+d*(.4+q*.8),G.y+(q?2.2:-2),t+.3,12);at(t+.3,()=>{pl[i].q.fall=1;pl[i].q.up=.6})})}
   // 走り込む選手が位置に着くまで、9番は球を出さずに待つ
-  if(bt!="solo"){const sx=pl[w].tx,sy=pl[w].ty;at(.12,()=>{const t0=c.t;c.pw=dt=>{const D=hyp(pl[w].x-sx,pl[w].y-sy);if(D<4||c.t-t0>2.6){c.pw=null;return}late(c,dt);go(w,sx,sy,.3,13)}})}
+  if(bt!="solo")ready9(w,4);
   if(bt=="in")pl[w].need=side;
   const X=isT?ab(102.4,e.s,e.half):E.x,run=Math.min(4.2,Math.max(.7,Math.abs(X-G.x)/11.5));
   at(t-.12,()=>go(w,G.x,G.y,.5,12));at(t+.38,()=>{const v=Math.abs(X-pl[w].x)/run*1.12+1;go(w,X,E.y,run,Math.max(10,v));near(A,X,E.y,3,[w],8).forEach((i,q)=>go(i,X-d*(4+q*3),E.y+(q-1)*5,run+.2,Math.max(9,v*.96)));near(F,X,E.y,4,miss,8).forEach((i,q)=>go(i,X+d*(isT?-1.6-q*1.6:1),E.y+(q%2?-1:1)*(1+q),run+(isT?.12:.02),Math.max(9.5,v)));
@@ -116,7 +136,7 @@ function clip(e,cut){
   const K=I(A,m.tap?9:10),M={...B0},ty={},gl=x=>d>0?x:100-x,mk=gl(M.x),line=ab(Math.min(101.4,mk+10.9),a,e.half),side=E.y<35?-1:1;
   at(.02,()=>set(M.x,M.y));pl.forEach((p,i)=>{p.lk="ball"});
   // 相手：前の列は10mの線にそろえ、11・14・15番は蹴り返しに備えて深く
-  for(let n=1;n<=15;n++){const i=I(F,n),deep=!m.tap&&(n==15||n==(side<0?11:14))&&mk<72,row=n==15?[line+d*Math.min(22,Math.max(0,96-mk-11)),35+side*14]:deep?[line+d*Math.min(16,Math.max(0,94-mk-11)),35+side*27]:[line+d*(n%3)*.5,cl(M.y+(n-7.5)*4.1,3,67)];go(i,row[0],row[1],1.7,Math.max(8.5,hyp(pl[i].x-row[0],pl[i].y-row[1])/2.6));ty[i]=row}
+  for(let n=1;n<=15;n++){const i=I(F,n),deep=!m.tap&&(n==15||n==(side*d>0?11:14))&&mk<72,row=n==15?[line+d*Math.min(22,Math.max(0,96-mk-11)),35+side*14]:deep?[line+d*Math.min(16,Math.max(0,94-mk-11)),35+side*27]:[line+d*(n%3)*.5,cl(M.y+(n-7.5)*4.1,3,67)];go(i,row[0],row[1],1.7,Math.max(8.5,hyp(pl[i].x-row[0],pl[i].y-row[1])/2.6));ty[i]=row}
   // 蹴る側：ラインアウトに並ぶFWはタッチライン寄り、BKは逆側。全員ボールより後ろ
   for(let n=1;n<=15;n++){const i=I(A,n);if(i==K)continue;const fw=n<9;go(i,M.x-d*(m.tap?2+(n%4)*1.5:3+(n%4)*1.7+(fw?0:3)),cl(m.tap?M.y+(n-8)*3.4:fw?M.y+side*(3+n*1.9):M.y-side*(4+(n-8)*4.6),3,67),1.5,8.5);ty[i]=[pl[i].tx,pl[i].ty]}
   go(K,M.x-d*2.6,M.y-side*.8,.8,9);

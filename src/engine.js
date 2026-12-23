@@ -37,12 +37,12 @@ TEAMS.forEach((T,i)=>{T.r=[null];const key={};KEYS[i].forEach(k=>key[k[0]]=k);
  else{const q=i*23+n;T.r[n]={n,nm:(n==4||n==19)?FN[(i+(n==19?5:0))%12]:SN[(q*7)%36]+" "+GN[(q*5+i)%18]}}}});
 // ===== エンジン =====
 // 期待得点→エンジン内の強さE の対応表と、戦術による偏りの補正（calib.js で算出）
-let CAL=/*CAL*/{"g":[[-45,8.06],[-37.5,10.59],[-30,13.44],[-22.5,16.24],[-15,19.71],[-7.5,24.01],[0,27.89],[7.5,32.32],[15,37.42],[22.5,41.71],[30,47.02],[37.5,51.79],[45,56.76],[52.5,60.92],[60,65.85]],"oa":[-0.38,-3.14,-3.59,-1.16,-0.43,-0.03,0.57,1.88,0.07,3.14,2.85,2.18],"od":[0.47,2.5,2.66,0.9,1.93,-1.98,-0.16,-0.52,0.69,-1.83,-1.5,-1.22]}/*END*/;
+let CAL=/*CAL*/{"g":[[-45,8.34],[-37.5,10.38],[-30,12.87],[-22.5,16.15],[-15,19.46],[-7.5,23],[0,27.72],[7.5,31.94],[15,36.47],[22.5,40.81],[30,45.92],[37.5,50.25],[45,55.41],[52.5,60.34],[60,64.66]],"oa":[-0.47,-2.95,-3.53,-0.78,-0.05,-0.04,0.77,1.73,0.42,3.34,3.07,2.1],"od":[0.6,2.49,2.69,1.16,2.23,-1.94,0.27,-0.55,0.95,-1.64,-1.39,-1.26]}/*END*/;
 function toE(p){const g=CAL.g;let i=0;while(i<g.length-2&&p>g[i+1][1])i++;const[a,b]=g[i],[c,d]=g[i+1];return Math.max(-45,Math.min(60,a+(p-b)*(c-a)/(d-b)))}
 function rng(s){s>>>=0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const TW=[0,2,3,2,3,3,5,5,7,4,3,11,6,7,11,8],CW=[0,5,6,5,6,6,8,8,11,3,3,6,8,7,6,6];
 // 内（FWの縦）と外（BKの展開）でボールを持つ選手の比率
-const INW=[0,5,5,5,6,6,8,8,11,1,1,0,6,3,0,0],OUTW=[0,0,1,0,1,1,2,3,3,1,3,10,6,9,10,9];
+const INW=[0,5,5,5,6,6,8,8,11,1,1,0,6,3,0,0],OUTW=[0,0,1,0,1,1,2,3,3,1,3,0,8,11,0,8];
 const WX={fine:{er:1,k:1,g:1,b:1},rain:{er:1.4,k:1.3,g:.93,b:.85},snow:{er:1.65,k:1.35,g:.85,b:.75}};
 const PLAN={n:{},k:{k:3},w:{w:3,t:2,k:-2},f:{m:3,s:1,w:-3}};
 // o:{h,v,E:[ホストの攻撃E,ビジターの攻撃E],wx,plan:[..],out:[Set,Set]} from:途中状態 log:実況を作るか
@@ -65,7 +65,7 @@ function play(o,R,log,from,snap){
   if(log){stt[S.s].ps+=dt;stt[S.x>50?S.s:1-S.s].ter+=dt;SUBS.forEach((b,j)=>{for(const i of[0,1])if(S.t>subT[j][i]&&S.half==2){subT[j][i]=1e9;on[i][b[1]]=b[0];if(tm[i].r[b[1]].key||tm[i].r[b[0]].key)add("info",i,()=>`交代：${tm[i].a} ${b[0]}番 ${tm[i].r[b[0]].nm} が ${POS[b[1]]} に入る`)}})}};
  const flip=()=>{S.s=1-S.s;S.x=100-S.x;S.ph=0};
  const goal=(p,far)=>R()<Math.max(.3,Math.min(.95,(p-far)*W.g));
- const cl2=v=>Math.max(6,Math.min(64,v)),doTry=(how,who,bt,n)=>{const s=S.s;S.x=100;S.sc[s]+=5;S.tr[s]++;tick(20);add("try",s,()=>`トライ！ ${n>3?n+"次攻撃、":""}${who?nm(s,who):tm[s].a}${how}`,100,who?(log?P(s,who):0):0,{w:al(s,who||8),how:how.includes("モール")?"maul":how.includes("キックパス")?"kick":how.includes("ねじ込む")?"close":"run",bt});
+ const wingAt=y1=>y1*((S.s==0)==(S.half==1)?1:-1)>0?14:11,cl2=v=>Math.max(6,Math.min(64,v)),doTry=(how,who,bt,n)=>{const s=S.s;S.x=100;S.sc[s]+=5;S.tr[s]++;tick(20);add("try",s,()=>`トライ！ ${n>3?n+"次攻撃、":""}${who?nm(s,who):tm[s].a}${how}`,100,who?(log?P(s,who):0):0,{w:al(s,who||8),how:how.includes("モール")?"maul":how.includes("キックパス")?"kick":how.includes("ショートキック")?"chip":how.includes("ねじ込む")?"close":"run",bt});
   const wide=Math.abs(S.y-35)/27;tick(65);const ok=goal(gk[s]+.12,wide*.24);if(ok)S.sc[s]+=2;add(ok?"con":"miss",s,()=>ok?`コンバージョン成功。${nm(s,10)}`:`コンバージョンは外れる。${nm(s,10)}`,78,0,{ok,con:1});S.s=1-s;S.next="ko"};
  const pen=(att)=>{ // att側がPKを得る（S.sは攻撃側に揃える）
   const d=1-att;if(S.s!=att)flip();if(log)stt[d].pen++;tick(18);
@@ -88,7 +88,7 @@ function play(o,R,log,from,snap){
   const dist=100-S.x;let kp=S.x<22?.27:S.x<42?.135:S.x<62?.066:S.x<80?.028:.012;kp*=(.45+A.k*.11)*W.k*(S.ph>4?1.5:1);
   const df=S.sc[s]-S.sc[d],last=S.half==2&&S.t>4680;if(last&&df<0)kp=0;if(last&&df>0&&S.t>=4800&&R()<.75){tick(5);S.dead=1;add("info",s,()=>`${tm[s].a}がタッチに蹴り出す`);return}
   if(R()<kp){tick(14);if(log)stt[s].kk++;lat();const r=R();
-   if(S.x>62&&r<.6){if(R()<.16*f)return doTry("がキックパスに走り込む",R()<.5?11:14);add("kick",s,()=>`${nm(s,10)}が裏へ蹴るが、${tm[d].a}が確保`,Math.min(98,S.x+20),0,{ty:"cross",w:al(s,10)});S.x=Math.min(95,S.x+20);flip();S.next="ph";return}
+   if(S.x>62&&r<.6){if(R()<.16*f)return doTry("がキックパスに走り込む",wingAt(S.y<35?-1:1));add("kick",s,()=>`${nm(s,10)}が裏へ蹴るが、${tm[d].a}が確保`,Math.min(98,S.x+20),0,{ty:"cross",w:al(s,10)});S.x=Math.min(95,S.x+20);flip();S.next="ph";return}
    if(r<.4){const g=24+R()*8;S.x=Math.min(96,S.x+g);if(R()<.17+(A.k-5)*.022+E*.002){S.next="ph";S.ph=0;const w=log?al(s,R()<.5?14:11):0;add("kick",s,()=>`ハイボールを${nm(s,w)}が競り勝って再獲得！`,S.x,0,{ty:"high",w:al(s,9),win:w});return}add("kick",s,()=>`${nm(s,9)}のハイボールは${tm[d].a}がキャッチ`,S.x,0,{ty:"high",w:al(s,9)});flip();S.next="ph";return}
    if(r<.75){S.x=Math.min(92,S.x+28+R()*18);S.y=R()<.5?2:68;add("kick",s,()=>`${nm(s,10)}がタッチに蹴り出す`,S.x,0,{ty:"touch",w:al(s,10)});flip();S.next="lo";return}
    S.x=Math.min(94,S.x+38+R()*18);add("kick",s,()=>`${nm(s,15)}のロングキック。${tm[d].a}が蹴り返しを狙う`,S.x,0,{ty:"long",w:al(s,15)});flip();if(S.x<8)S.x=8+R()*14;S.next="ph";return}
@@ -98,11 +98,23 @@ function play(o,R,log,from,snap){
   if((r-=to)<0){if(log)stt[d].to++;const w=R()<.55?7:R()<.4?2:6;add("to",d,()=>`ターンオーバー！ ${nm(d,w)}がボールを奪う`,100-S.x,0,{w:al(d,w),c:log?pk(s,CW):0});flip();S.next="ph";S.ph=-1;return}
   if((r-=pd)<0)return pen(s);
   if((r-=pa)<0)return pen(d);
+  // 外へ回したときの約4割はWTBまで届く。14番は攻める方向に向かって右、11番は左
+  const wg=R()<(wide?.4:0),wn=wingAt(op),ed=3+R()*3.5,ye=op>0?70-ed:ed;
   const c=(.0268+(A.t-5)*.0014+(wide?(A.w-5)*.0012:0))*pt*(1+.075*Math.min(9,S.ph-1))*f*W.b;
-  if(r<c){const w=pick(wide?OUTW:INW),g=11+R()*R()*52,q9=R(),bt=wide?(q9<.5?"wide":q9<.78?"in":q9<.9?"off":"solo"):(q9<.45?"in":q9<.8?"off":"solo");if(log){stt[s].br++;stt[s].m+=Math.min(g,dist)}if(wide)S.y=cl2(S.y+op*(14+R()*16));else S.y=cl2(S.y+N()*5);if(g>=dist||(dist-g<9&&R()<.42)){return doTry(dist>45?`が${Math.round(dist)}mを独走！`:{wide:"が外の数的優位を走り切る",in:"が内返しを受けて抜け出す",off:"がオフロードをつないで走り切る",solo:"が個人技で走り切る"}[bt],w,bt,S.ph)}S.x+=g;const S0=S.ph;S.ph=0;add("br",s,()=>`${S0>3?S0+"次攻撃、":""}${nm(s,w)}が${{wide:"外の余りを突いて",in:"内返しで",off:"オフロードを受けて",solo:"タックルを外して"}[bt]}ラインブレイク！ ${Math.round(g)}m前進`,S.x,0,{w:al(s,w),g,bt});S.next="ph";return}
-  if(S.x>90){const q=(.178+(A.m+A.s-10)*.004)*f;if(R()<q){lat();const w=R()<.62?pick([0,6,6,6,5,5,6,6,10,3,1,0,2,1,0,0]):pick(TW);return doTry(w<9?"がゴール前でねじ込む":"が外を回って仕留める",w,w<9?0:"wide",S.ph)}S.x=Math.min(98.5,Math.max(88,S.x+(R()-.42)*3));S.y=Math.max(6,Math.min(64,S.y+N()*7));if(log){const w=pk(s,CW);add("ph",s,()=>R()<.5?`ゴール前、${tm[s].a}の${S.ph}フェーズ目`:"",S.x,0,{w})};return}
+  if(r<c){const w=wg?wn:pick(wide?OUTW:INW),g=11+R()*R()*52,q9=R(),bt=wg?(q9<.84?"wide":q9<.93?"in":"off"):wide?(q9<.5?"wide":q9<.78?"in":q9<.9?"off":"solo"):(q9<.45?"in":q9<.8?"off":"solo");if(log){stt[s].br++;stt[s].m+=Math.min(g,dist)}if(wg&&bt=="wide")S.y=ye;else if(wide)S.y=cl2(S.y+op*(14+R()*16));else S.y=cl2(S.y+N()*5);if(g>=dist||(dist-g<9&&R()<.42)){return doTry(dist>45?`が${Math.round(dist)}mを独走！`:{wide:"が外の数的優位を走り切る",in:"が内返しを受けて抜け出す",off:"がオフロードをつないで走り切る",solo:"が個人技で走り切る"}[bt],w,bt,S.ph)}S.x+=g;const S0=S.ph;S.ph=0;add("br",s,()=>`${S0>3?S0+"次攻撃、":""}${nm(s,w)}が${{wide:"外の余りを突いて",in:"内返しで",off:"オフロードを受けて",solo:"タックルを外して"}[bt]}ラインブレイク！ ${Math.round(g)}m前進`,S.x,0,{w:al(s,w),g,bt});S.next="ph";return}
+  if(S.x>90){const q=(.178+(A.m+A.s-10)*.004)*f;if(R()<q){lat();let w=R()<.62?pick([0,6,6,6,5,5,6,6,10,3,1,0,2,1,0,0]):pick(TW);if(w==11||w==14){w=wn;S.y=ye}return doTry(w<9?"がゴール前でねじ込む":"が外を回って仕留める",w,w<9?0:"wide",S.ph)}S.x=Math.min(98.5,Math.max(88,S.x+(R()-.42)*3));S.y=Math.max(6,Math.min(64,S.y+N()*7));if(log){const w=pk(s,INW);add("ph",s,()=>R()<.5?`ゴール前、${tm[s].a}の${S.ph}フェーズ目`:"",S.x,0,{w})};return}
+  if(wg){const z=R(),fw=(g,y)=>{S.x=Math.max(3,Math.min(97,S.x+g));S.y=y;if(log&&g>0)stt[s].m+=g};
+   // ライン際を走る。1割ほどはタッチに押し出される
+   if(z<.46){const g=3.6+E*.055+N()*3.6;fw(g,ye);if(R()<.1){add("ph",s,()=>`${nm(s,wn)}がライン際を攻めるが、タッチに押し出される`,S.x,0,{w:al(s,wn),g,wp:"line",out:1});S.y=op>0?68:2;flip();S.next="lo";return}add("ph",s,()=>`${nm(s,wn)}がライン際を走る`,S.x,0,{w:al(s,wn),g,wp:"line"});return}
+   // ためを作り、味方の上がりを待って接点を作る
+   if(z<.76){const g=1.3+E*.03+N()*1.5;fw(g,op>0?70-(6+R()*6):6+R()*6);tick(2);add("ph",s,()=>`${nm(s,wn)}がためを作り、味方の上がりを待つ`,S.x,0,{w:al(s,wn),g,wp:"hold"});return}
+   // 裏へのショートキックを自分で追う
+   if(z<.89&&S.x>36&&dist>12){const X=Math.min(97,S.x+12+R()*17),q=R(),back=.27+E*.003;if(log)stt[s].kk++;S.x=X;S.y=ye;
+    if(q<back){if(X>=93||R()<.3)return doTry("が自らのショートキックを押さえる",wn,"chip",S.ph);S.ph=0;add("kick",s,()=>`${nm(s,wn)}が裏へのショートキックを自ら拾う！`,S.x,0,{ty:"chip",w:al(s,wn),win:al(s,wn)});return}
+    if(q<back+.24){S.y=op>0?68:2;add("kick",s,()=>`${nm(s,wn)}のショートキックはタッチを割る`,S.x,0,{ty:"chip",w:al(s,wn),out:1});flip();S.next="lo";return}
+    add("kick",s,()=>`${nm(s,wn)}のショートキックは${tm[d].a}が確保`,S.x,0,{ty:"chip",w:al(s,wn)});flip();if(S.x<4)S.x=5;S.next="ph";return}}
   const g=2.3+E*.045+N()*3.6;if(log&&g>0)stt[s].m+=g;S.x=Math.max(3,Math.min(97,S.x+g));S.y=cl2(wide?S.y+op*(9+R()*(9+A.w)):S.y+op*2+N()*5);
-  if(log){const w=pk(s,wide?OUTW:INW);add("ph",s,()=>S.ph>=6&&S.ph%3==0?`${tm[s].a}、${S.ph}フェーズ連続攻撃`:R()<.45?"":g>6?`${nm(s,w)}が前に出る`:g<0?`${tm[d].a}が押し戻す`:`${nm(s,w)}がキャリー`,S.x,0,{w,g})}};
+  if(log){const w=wg?al(s,wn):pk(s,wide?OUTW:INW);add("ph",s,()=>S.ph>=6&&S.ph%3==0?`${tm[s].a}、${S.ph}フェーズ連続攻撃`:R()<.45?"":g>6?`${nm(s,w)}が前に出る`:g<0?`${tm[d].a}が押し戻す`:`${nm(s,w)}がキャリー`,S.x,0,{w,g})}};
  for(let i=0;i<900;i++){
   if(snap&&S.t>=mk){snap(S,mk);mk+=300}
   const end=S.half*2400;
