@@ -12,14 +12,23 @@ const spot=e=>({x:ab(e.k=="try"?103:e.x,e.s,e.half),y:e.y});
 const set=(x,y)=>{ball.hold=null;ball.fl=null;ball.x=x;ball.y=y;ball.z=.18};
 // ボールは瞬間移動させない：置くときは持っている選手のすぐ前、持つときは離れていれば短く飛ばす
 const ground=(x,y)=>{if(ball.hold!=null){const p=pl[ball.hold];p.q.hold=0;x=p.x+cl(x-p.x,-1.2,1.2);y=p.y+cl(y-p.y,-.7,.7)}else if(hyp(x-ball.x,y-ball.y)>1.2){x=ball.x;y=ball.y}ball.hold=null;fly({x,y},.09,0,.18,()=>set(x,y))};
-const hold=i=>{const D=hyp(pl[i].x-ball.x,pl[i].y-ball.y);if(ball.hold!==i&&D>1.2){fly(i,cl(D/20,.1,.7),.25+D*.03,1.1,()=>take(i));return}take(i)};
+const hold=i=>{const h0=ball.hold;if(h0!=null&&h0!=i&&(h0/15|0)==(i/15|0)&&C&&hyp(pl[i].x-ball.x,pl[i].y-ball.y)>1.2)return pass(i,.36);const D=hyp(pl[i].x-ball.x,pl[i].y-ball.y);if(ball.hold!==i&&D>1.2){fly(i,cl(D/20,.1,.7),.25+D*.03,1.1,()=>take(i));return}take(i)};
 const take=i=>{ball.fl=null;ball.hold=i;pl.forEach((p,k)=>p.q.hold=k==i?1:0)};
 // ボールを飛ばす。to=選手番号（追いかけて届く）か座標
 const fly=(to,T,h,z1,then)=>{if(ball.hold!=null)pl[ball.hold].q.hold=0;ball.hold=null;ball.fl={x:ball.x,y:ball.y,z:ball.z,to,T,h,z1:z1==null?1.1:z1,t:0,then}};
-const pass=(i,T)=>{const h=ball.hold;if(h!=null&&h!=i){const p=pl[h];p.q.thr=1;p.q.low=0;p.lk=i;p.q.bend=Math.min(p.q.bend,.45);C.acts.push([C.t+.3,()=>{p.q.thr=0;p.q.bend=0;p.lk=null}])}fly(i,T,.5,1.15,()=>hold(i))};
+// 前方へのパスは反則。受け手がボールより後ろに来るまで投げず、飛んでいる間も受け手はボールの出どころより前に出ない
+const adv=i=>dir(i/15|0,C.e.half);
+const pass=(i,T)=>{const h=ball.hold;if(h==null||h==i||(h/15|0)!=(i/15|0)){hold(i);return}
+ const d=adv(h),c=C,t0=c.t;pl[i].fall=0;
+ const ready=()=>(ball.x-pl[i].x)*d>=.9&&pl[i].p.fall<.5,go1=()=>{c.pw=null;const p=pl[h],q=pl[i],x0=ball.x,gap=(x0-q.x)*d;p.q.thr=1;p.q.low=0;p.lk=i;p.q.bend=Math.min(p.q.bend,.45);c.acts.push([c.t+.3,()=>{p.q.thr=0;p.q.bend=0;p.lk=null}]);
+  const D=hyp(x0-q.x,ball.y-q.y),T1=Math.max(T,cl(D/24,0,.8));go(i,q.x+d*Math.max(0,Math.min(2.6,gap-.8)),q.y+cl(q.ty-q.y,-2.5,2.5),T1,11);q.lim=[x0-d*.55,d];if(T1>T)late(c,T1-T);fly(i,T1,.5,1.15,()=>{q.lim=null;hold(i)})};
+ if(ready())return go1();
+ c.pw=dt=>{if(ready()){go1();return}late(c,dt);const p=pl[h],q=pl[i],gap=(q.x-ball.x)*d;q.q.fall=0;go(i,ball.x-d*2.4,q.y,.35,12);if(gap>1.5&&c.t-t0>.15){p.q.low=0;p.q.bend=0;p.lk=null;go(h,p.x+d*4,p.y,.5,7.5)}}};
+// 予定していた動きを、待った分だけ後ろへずらす
+const late=(c,dt)=>{for(const a of c.acts)if(a[0]>c.t)a[0]+=dt;if(c.T<1e8)c.T+=dt;if(c.hit<1e8&&c.hit>c.t)c.hit+=dt;for(const p of pl)if(p.lock>c.t)p.lock+=dt};
 function clip(e,cut){
  const m=e.m||{},k=e.k,a=e.s,A=a*15,F=(1-a)*15,d=dir(e.s,e.half),E=spot(e),acts=[],at=(t,f)=>acts.push([t,f]),c={e,t:0,T:2,hit:.4,acts,cam:"play",slow:null};
- const I=(b,n)=>b+n-1,B0={x:ball.x,y:ball.y};C=c;pl.forEach(p=>{p.q=Q0();p.fy=null;p.slide=0;p.lock=0;p.lk=null});if(ball.hold!=null)pl[ball.hold].q.hold=1;
+ const I=(b,n)=>b+n-1,B0={x:ball.x,y:ball.y};C=c;pl.forEach(p=>{p.q=Q0();p.fy=null;p.slide=0;p.lock=0;p.lk=null;p.lim=null});if(ball.hold!=null)pl[ball.hold].q.hold=1;
  // 前のプレーのラックを引き継ぐ：球が出るまで組んだまま、倒れた選手は寝たまま
  const poss=k=="to"?F:A,rk=!cut&&RK&&RK.a==poss&&ball.hold==null&&hyp(ball.x-RK.x,ball.y-RK.y)<2.5&&["ph","br","try","err","to","kick"].includes(k)&&m.how!="maul"?RK:null,REL=.78;RK=null;
  if(rk){const own=m.w?I(k=="to"?F:A,k=="to"?m.c||8:m.w):-1,dd=dir(poss/15,e.half);for(const[L,b]of[[rk.A,1],[rk.D,1],[rk.dn,0]])L.forEach(i=>{if(i==own)return;const p=pl[i];p.lock=REL;if(b){p.q.bend=.95;p.q.bind=1;p.q.drv=.7;p.fy=i>=poss&&i<poss+15?dd:-dd}else p.q.fall=1;go(i,p.x,p.y,.3)});
@@ -53,7 +62,7 @@ function clip(e,cut){
  const chain=(w,P)=>{const n9=half9(w)??I(A,9),h=ball.hold!=null&&ball.hold>=A&&ball.hold<A+15?ball.hold:n9,wide=Math.abs(P.y-B0.y),num=w-A+1;let L=[];
   if(h!=w){if((num>10||wide>15)&&num!=10&&h!=I(A,10))L.push(I(A,10));if((num==13||num==14||num==11||num==15)&&wide>16)L.push(I(A,12));L=L.filter(i=>i!=h&&i!=w&&!pl[i].off)}
   const base9=h==n9&&ball.hold==null;if(base9){const p=pl[n9];go(n9,B0.x-d*.8,B0.y+(P.y>B0.y?-.35:.35),.3,12);p.q.bend=.85;p.q.low=1;p.lk="ball"}
-  const N=L.length+1;L.forEach((i,q)=>{const f=(q+1)/N;go(i,B0.x-d*(4.5-q*.6),B0.y+(P.y-B0.y)*f*.8,.4+q*.35,12)});
+  const N=L.length+1;L.forEach((i,q)=>{const f=(q+1)/N;go(i,B0.x-d*(4.2+q*2.6),B0.y+(P.y-B0.y)*f*.8,.4+q*.35,12)});if(h!=w&&L.length)go(w,B0.x-d*(4.8+L.length*2.6),B0.y+(P.y-B0.y)*.72,.7,12);
   if(h==w){at(.25,()=>hold(w));return .3}
   let t=base9?(rk?.68:.55):.4;if(base9){at(t-.24,()=>{if(ball.hold==null)hold(h);pl[h].q.low=1;pl[h].q.hold=0;pl[h].lk=L[0]??w;go(h,pl[h].x-d*.25,pl[h].y+(P.y>B0.y?.55:-.55),.3,3)})}else at(t-.02,()=>{if(ball.hold==null)hold(h)});[...L,w].forEach(i=>{const T=.36;at(t,()=>pass(i,T));t+=T+.12});return t-.1};
  const tackle=(t,x,y,n,ex=[])=>{const D=near(F,x,y,n,ex);D.forEach((i,q)=>{go(i,x+d*(.9+q*.3),y+(q?.8:-.1),t,12);at(t-.12,()=>{pl[i].q.bend=.9;pl[i].q.bind=1});at(t+.05,()=>{if(q<2)pl[i].q.fall=.9})});return D};
@@ -118,11 +127,12 @@ function clip(e,cut){
  function finish(t,w,y,vm=11.5){c.hit=c.T=1e9;c.Te=t+2.6;at(t,()=>{const A=x=>d>0?x:100-x,p=pl[w];let st=0,t9=c.t+7;c.watch=()=>{const x=A(p.x);if(st<2)go(w,ab(st?103.5:104,a,e.half),y,Math.max(.18,(104-x)/vm),vm);if(!st&&(x>=98.3||c.t>t9)){st=1;p.q.fall=1;p.q.bend=0;p.slide=1;c.slow=.5}if(st==1&&x>=100.5){st=2;p.slide=0;go(w,p.x+d*.5,p.y,.3);shake=.6;ground(p.x+d*1.15,p.y);c.slow=null;c.hit=c.t;c.watch=null;joy(c.t+.35,w);c.T=c.t+2.3}}})}
  acts.sort((p,q)=>p[0]-q[0]);return c}
 // 時間を進める
-function sim(dt){if(!C)return;C.t+=dt;for(let g=0;g<200;g++){let b=-1;for(let i=0;i<C.acts.length;i++)if(C.acts[i][0]<=C.t&&(b<0||C.acts[i][0]<C.acts[b][0]))b=i;if(b<0)break;C.acts.splice(b,1)[0][1]()}
+function sim(dt){if(!C)return;C.t+=dt;if(C.pw)C.pw(dt);for(let g=0;g<200;g++){let b=-1;for(let i=0;i<C.acts.length;i++)if(C.acts[i][0]<=C.t&&(b<0||C.acts[i][0]<C.acts[b][0]))b=i;if(b<0)break;C.acts.splice(b,1)[0][1]()}
  shake*=Math.exp(-dt*7);
  for(const p of pl){const r=Math.max(p.ta-C.t,.18),dx=p.tx-p.x,dy=p.ty-p.y,D=hyp(dx,dy);let v=D/r;v=Math.min(v,p.vm)*(p.p.fall>.4&&!p.slide?.12:1);const k=1-Math.exp(-dt*(v>8?11:8)),ux=D>.02?dx/D*v:0,uy=D>.02?dy/D*v:0;p.vx+=(ux-p.vx)*k;p.vy+=(uy-p.vy)*k;p.x+=p.vx*dt;p.y+=p.vy*dt;const sp=hyp(p.vx,p.vy);p.ph+=dt*Math.max(sp>.4?4.2+sp*1.05:0,p.p.drv*11);
   const L=p.lk=="ball"?ball:p.lk!=null?pl[p.lk]:null;let w=L&&hyp(L.x-p.x,L.y-p.y)>.3?Math.atan2(L.x-p.x,L.y-p.y):p.fy!=null?(p.fy>0?Math.PI/2:-Math.PI/2):sp>1.4?Math.atan2(p.vx,p.vy):Math.atan2(ball.x-p.x,ball.y-p.y),g=((w-p.yaw+Math.PI*3)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;p.yaw+=g*(1-Math.exp(-dt*9));for(const q in p.p)p.p[q]+=(p.q[q]-p.p[q])*(1-Math.exp(-dt*(q=="fall"?(p.q.fall>p.p.fall?9:4):q=="thr"?20:q=="kick"?18:q=="jump"?9:10)))}
- if(C.watch)C.watch();
+ for(const p of pl)if(p.lim&&(p.x-p.lim[0])*p.lim[1]>0){p.x=p.lim[0];if(p.vx*p.lim[1]>0)p.vx=0}
+ if(C.watch&&!C.pw)C.watch();
  // 近すぎる選手どうしを少し離す
  for(let i=0;i<30;i++)for(let j=i+1;j<30;j++){const a=pl[i],b=pl[j];if(a.q.bind||b.q.bind||a.p.fall>.3||b.p.fall>.3)continue;const x=b.x-a.x,y=b.y-a.y,q=hyp(x,y);if(q<1&&q>.01){const f=(1-q)*.5*Math.min(1,dt*9)/q;a.x-=x*f;a.y-=y*f;b.x+=x*f;b.y+=y*f}}
  const f=ball.fl;if(f){f.t+=dt;const u=Math.min(1,f.t/f.T),o=typeof f.to=="number"?pl[f.to]:f.to,tx=o.x,ty=o.y;ball.x=f.x+(tx-f.x)*u;ball.y=f.y+(ty-f.y)*u;ball.z=f.z+(f.z1-f.z)*u+f.h*4*u*(1-u);if(u>=1){ball.fl=null;f.then&&f.then()}}
