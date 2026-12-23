@@ -39,13 +39,13 @@ function make3D(cv){if(typeof THREE=="undefined")return null;let R;try{R=new THR
   for(const n in parts){parts[n].instanceColor.needsUpdate=true}}
  const M=new T.Matrix4(),A=new T.Matrix4(),B=new T.Matrix4(),Cc=new T.Matrix4(),X=new T.Matrix4(),D=new T.Matrix4();
  const TRr=(o,p,x,y,z,rx=0,rz=0)=>{D.makeRotationX(rx);if(rz){X.makeRotationZ(rz);D.multiply(X)}D.setPosition(x,y,z);return o.multiplyMatrices(p,D)};
- const ref={x:50,y:30,vx:0,vy:0,yaw:0,ph:0,p:{bend:0,fall:0,jump:0,up:0,kick:0,hold:0,bind:0}};
- function man(i,p){const S=i==30?1.18:(i%15<8?1.3:1.2)*(i%15==3||i%15==4?1.07:1),wd=i%15<3?1.16:i%15<8?1.08:1,sp=Math.hypot(p.vx,p.vy),q=p.p,run=Math.min(1,sp/7),fall=q.fall,sw=Math.sin(p.ph),am=run*.95*(1-fall)*(1-q.bind*.35),bob=Math.abs(Math.cos(p.ph))*.05*run;
+ const ref={x:50,y:30,vx:0,vy:0,yaw:0,ph:0,p:{bend:0,fall:0,jump:0,up:0,kick:0,hold:0,bind:0,low:0,thr:0,drv:0}};
+ function man(i,p){const S=i==30?1.18:(i%15<8?1.3:1.2)*(i%15==3||i%15==4?1.07:1),wd=i%15<3?1.16:i%15<8?1.08:1,sp=Math.hypot(p.vx,p.vy),q=p.p,run=Math.min(1,Math.max(sp/7,q.drv*.55)),fall=q.fall,sw=Math.sin(p.ph),am=run*.95*(1-fall)*(1-q.bind*.35),bob=Math.abs(Math.cos(p.ph))*.05*run;
   M.makeRotationY(p.yaw);X.makeScale(S*wd,S,S*wd);M.multiply(X);M.setPosition(p.x-50,q.jump,p.y-35);
-  const H=Math.max(.2,.93-q.bend*.2+bob-fall*.76),lean=Math.min(1.5,.08+run*.24+q.bend*1.12+fall*1.42-q.kick*.35);
+  const H=Math.max(.2,.93-q.bend*.2+bob-fall*.76),lean=Math.min(1.5,.08+Math.min(1,sp/7)*.24+q.bend*1.12+fall*1.42-q.kick*.35);
   TRr(A,M,0,H,0,lean);parts.hip.setMatrixAt(i,TRr(B,A,0,.03,0));parts.torso.setMatrixAt(i,TRr(B,A,0,.56,0));parts.band.setMatrixAt(i,TRr(B,A,0,.33,0));TRr(Cc,A,0,.68,.01,-lean*.62);parts.neck.setMatrixAt(i,TRr(B,Cc,0,.03,0));parts.head.setMatrixAt(i,TRr(B,Cc,0,.17,.02));parts.hair.setMatrixAt(i,TRr(B,Cc,0,.185,.008,-.12));
   if(i<30)nums[i].matrix.copy((D.makeRotationY(Math.PI),D.setPosition(0,.36,-.158),B.multiplyMatrices(A,D)));
-  for(const k of[0,1]){const sd=k?1:-1,j=i*2+k,s=sw*sd;let ax=s*am*1.05,az=sd*(.16+run*.1),el=-.35-run*1.1;const h=q.hold,b=q.bind,u=q.up;ax=ax*(1-h)*(1-b)*(1-u)+h*(k?-.62:-.9)+b*-1.75+u*-2.95;el=el*(1-h)*(1-b)*(1-u)+h*-1.25+b*-.25+u*-.12;az=az*(1-h)+h*-sd*.18+u*sd*.12+fall*sd*.3;
+  for(const k of[0,1]){const sd=k?1:-1,j=i*2+k,s=sw*sd;let ax=s*am*1.05,az=sd*(.16+run*.1),el=-.35-run*1.1;const h=q.hold*(1-q.low)*(1-q.thr),b=q.bind*(1-q.low),u=q.up,lo=q.low,th0=q.thr;ax=ax*(1-h)*(1-b)*(1-u)+h*(k?-.62:-.9)+b*-1.75+u*-2.95;el=el*(1-h)*(1-b)*(1-u)+h*-1.25+b*-.25+u*-.12;ax=ax*(1-lo)*(1-th0)+lo*(-lean-.42)+th0*(-1.45-lean*.6);el=el*(1-lo)*(1-th0)+lo*-.12+th0*-.1;az=az*(1-h)*(1-lo)*(1-th0)-(lo+th0)*sd*.2+h*-sd*.18+u*sd*.12+fall*sd*.3;
    TRr(B,A,sd*.235,.5,0,ax-lean*(b*.75),az);parts.uarm.setMatrixAt(j,B);TRr(Cc,B,0,-.27,0,el);parts.farm.setMatrixAt(j,Cc);parts.hand.setMatrixAt(j,TRr(B,Cc,0,-.28,0));
    const kk=k?q.kick:0;let th=-s*am-q.bend*.75+q.bend*sd*.28+fall*(1.45+sd*.16),kn=Math.max(0,s*am*1.25+run*.42+Math.cos(p.ph)*sd*run*.35)+q.bend*1.05+fall*(k?.55:.15);th=th*(1-kk)+kk*-1.45;kn=kn*(1-kk)+kk*.12;if(!k)th+=q.kick*.35;
    TRr(B,M,sd*.1,H-.03,0,th);parts.short.setMatrixAt(j,B);parts.thigh.setMatrixAt(j,B);TRr(Cc,B,0,-.43,0,kn);parts.shin.setMatrixAt(j,Cc);parts.boot.setMatrixAt(j,TRr(B,Cc,0,-.41,0,-th*.3-kn*.55+fall*.9))}}
@@ -59,7 +59,7 @@ function make3D(cv){if(typeof THREE=="undefined")return null;let R;try{R=new THR
   // カメラ
   const c=o.cam,mode=c&&c.cam,ar=cam.aspect,nar=ar<1.5?1.18:1;let F=30;const hh=Math.min(16,ball.z);
   if(mode=="goal"){const g=c.g;tl.set(50*Math.sign(g.ux||1)*.9+(g.X-50)*.1,4.4+hh*.25,(35-35)*.8+(g.y-35)*.2);tpv.set(g.X-50-g.ux*17-g.uy*3,4.6,g.y-35-g.uy*17+g.ux*3);F=36}
-  else if(o.view=="near"){const tgz=bz,ld=hd!=null?pl[hd].vx*.35:0;tl.set(bx+ld,1.2+hh*.42,tgz-1);tpv.set(bx*.97+ld,4.6+hh*.35,tgz+(mode=="wide"?22+hh*.9:14.5));F=36*nar}
+  else if(o.view=="near"){const tgz=bz,ld=hd!=null?pl[hd].vx*.35:0;tl.set(bx+ld,1.2+hh*.42,tgz-1);tpv.set(bx*.97+ld,(mode=="wide"?5.4:7.4)+hh*.35,tgz+(mode=="wide"?22+hh*.9:13.5));F=(mode=="wide"?36:33)*nar}
   else{const near=mode=="near",ld=hd!=null?pl[hd].vx*.5:0;tl.set(bx+ld,1+hh*.55,bz*.86-1);tpv.set(bx*.86,near?11:20+hh*.3,bz*.55+(near?28:39)+(mode=="wide"?7+hh*.5:0));F=(near?25:25.5)*nar}
   if(o.idle){tl.set(0,1,0);tpv.set(-8,17,47);F=36*nar}
   const e=snap?1:1-Math.exp(-dt*(mode=="goal"?3:4.2));look.lerp(tl,e);pos.lerp(tpv,snap?1:1-Math.exp(-dt*2.8));fov+=(F-fov)*e;snap=0;cam.fov=fov;cam.updateProjectionMatrix();cam.position.copy(pos);const sk=shake*.12;if(sk>.004)cam.position.x+=Math.sin(o.now/17)*sk,cam.position.y+=Math.cos(o.now/13)*sk;cam.lookAt(look);
