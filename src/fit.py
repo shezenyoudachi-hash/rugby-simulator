@@ -28,5 +28,6 @@ for lam in(1,2,4,6,10):
 # carry-over test on 26-27 rounds
 for lam in(2,4,6):
     c=fit(m25,[1]*108,lam);print(lam,[ (T[h],T[v],round(pred(c,h,v)[0]-pred(c,h,v)[1],1),a-b) for r,h,a,b,v in R26])
-c=fit(m25+R26,[1]*108+[2.5]*12,4);print('mu',c[24],'home',c[25])
+R26c=[(r,h,a*2,b*2,v) if (r,h)==(2,4) else (r,h,a,b,v) for r,h,a,b,v in R26]  # 前半のみの試合は80分に換算
+c=fit(m25+R26c,[1]*108+[1.25 if (m[0],m[1])==(2,4) else 2.5 for m in R26],4);print('mu',c[24],'home',c[25])
 for i,t in enumerate(T):print(t,round(c[i],1),round(c[12+i],1),round(c[i]-c[12+i],1))
