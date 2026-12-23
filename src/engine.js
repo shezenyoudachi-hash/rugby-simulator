@@ -37,7 +37,7 @@ TEAMS.forEach((T,i)=>{T.r=[null];const key={};KEYS[i].forEach(k=>key[k[0]]=k);
  else{const q=i*23+n;T.r[n]={n,nm:(n==4||n==19)?FN[(i+(n==19?5:0))%12]:SN[(q*7)%36]+" "+GN[(q*5+i)%18]}}}});
 // ===== エンジン =====
 // 期待得点→エンジン内の強さE の対応表と、戦術による偏りの補正（calib.js で算出）
-let CAL=/*CAL*/{"g":[[-45,7.97],[-37.5,10.36],[-30,13.02],[-22.5,16.25],[-15,19.78],[-7.5,23.51],[0,27.75],[7.5,32.32],[15,36.35],[22.5,41.07],[30,45.16],[37.5,49.82],[45,53.47],[52.5,58.03],[60,62.35]],"oa":[-0.5,-3.03,-4.17,-0.93,-0.43,-0.34,0,1.58,-0.12,3.47,2.94,2.2],"od":[0.5,2.05,2.18,0.73,1.26,-1.42,0.02,-0.69,0.51,-1.71,-1.55,-1.22]}/*END*/;
+let CAL=/*CAL*/{"g":[[-45,8.63],[-37.5,10.78],[-30,13.41],[-22.5,16.98],[-15,20.03],[-7.5,23.66],[0,27.87],[7.5,32],[15,36.48],[22.5,40.7],[30,45.37],[37.5,49.77],[45,54.16],[52.5,59.1],[60,62.4]],"oa":[-0.45,-2.64,-3.98,-0.97,-0.31,-0.45,-0.05,1.48,-0.1,3.33,2.68,2.05],"od":[0.27,1.86,1.9,0.68,1.18,-1.33,0.06,-0.45,0.49,-1.52,-1.61,-0.94]}/*END*/;
 function toE(p){const g=CAL.g;let i=0;while(i<g.length-2&&p>g[i+1][1])i++;const[a,b]=g[i],[c,d]=g[i+1];return Math.max(-45,Math.min(60,a+(p-b)*(c-a)/(d-b)))}
 function rng(s){s>>>=0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const TW=[0,2,3,2,3,3,5,5,7,4,3,11,6,7,11,8],CW=[0,5,6,5,6,6,8,8,11,3,3,6,8,7,6,6];
@@ -66,12 +66,12 @@ function play(o,R,log,from,snap){
  const flip=()=>{S.s=1-S.s;S.x=100-S.x;S.ph=0};
  const goal=(p,far)=>R()<Math.max(.3,Math.min(.95,(p-far)*W.g));
  const wingAt=y1=>y1*((S.s==0)==(S.half==1)?1:-1)>0?14:11,cl2=v=>Math.max(6,Math.min(64,v)),doTry=(how,who,bt,n)=>{const s=S.s;S.x=100;S.sc[s]+=5;S.tr[s]++;tick(20);add("try",s,()=>`トライ！ ${n>3?n+"次攻撃、":""}${who?nm(s,who):tm[s].a}${how}`,100,who?(log?P(s,who):0):0,{w:al(s,who||8),how:how.includes("モール")?"maul":how.includes("キックパス")?"kick":how.includes("ショートキック")?"chip":how.includes("ねじ込む")?"close":"run",bt});
-  const wide=Math.abs(S.y-35)/27;tick(65);const ok=goal(gk[s]+.12,wide*.24);if(ok)S.sc[s]+=2;add(ok?"con":"miss",s,()=>ok?`コンバージョン成功。${nm(s,10)}`:`コンバージョンは外れる。${nm(s,10)}`,78,0,{ok,con:1});S.s=1-s;S.next="ko"};
+  const wide=Math.abs(S.y-35)/27;tick(65);const ok=goal(gk[s]+.12,wide*.24);if(ok)S.sc[s]+=2;add(ok?"con":"miss",s,()=>ok?`コンバージョン成功。${nm(s,10)}`:`コンバージョンは外れる。${nm(s,10)}`,78,0,{ok,con:1});S.s=s;S.next="ko"};
  const pen=(att)=>{ // att側がPKを得る（S.sは攻撃側に揃える）
   const d=1-att;if(S.s!=att)flip();if(log)stt[d].pen++;tick(18);
   const danger=S.x>78;if(R()<(danger?.105:.034)){if(R()<.045&&S.red[d]<1){S.red[d]++;const w=log?pk(d,CW):0;add("red",d,()=>`レッドカード！ ${nm(d,w)} が退場`,100-S.x,0,{w});if(log)gone[d][w]=1e9}else if(S.card[d].length<2){S.card[d].push(S.t+600);const w=log?pk(d,CW):0;add("yel",d,()=>`イエローカード。${nm(d,w)} が10分間の退出`,100-S.x,0,{w});if(log)gone[d][w]=S.t+600}}
   const df=S.sc[att]-S.sc[d],late=S.half==2&&S.t>4200;let w=S.x>58?.10+pg[att]*.22:0;if(late&&df<=0&&df>=-3)w=S.x>52?.9:0;else if(late&&df<-3)w=0;else if(late&&df>0&&df<8)w*=2;
-  if(R()<w){const dist=100-S.x;tick(55);const ok=goal(gk[att]+.16,Math.max(0,dist-18)*.012+Math.abs(S.y-35)*.003);if(ok)S.sc[att]+=3;add(ok?"pg":"miss",att,()=>ok?`PG成功！ ${nm(att,10)} が${Math.round(dist)}mを決める`:`PG失敗。${nm(att,10)}`,S.x,0,{ok});if(ok){S.s=d;S.next="ko"}else{flip();S.x=22+R()*12;S.next="ph"}return}
+  if(R()<w){const dist=100-S.x;tick(55);const ok=goal(gk[att]+.16,Math.max(0,dist-18)*.012+Math.abs(S.y-35)*.003);if(ok)S.sc[att]+=3;add(ok?"pg":"miss",att,()=>ok?`PG成功！ ${nm(att,10)} が${Math.round(dist)}mを決める`:`PG失敗。${nm(att,10)}`,S.x,0,{ok});if(ok){S.s=att;S.next="ko"}else{flip();S.x=22+R()*12;S.next="ph"}return}
   if(S.x>94&&R()<.45){add("pen",att,()=>`ゴール前で${tm[att].a}がタップから仕掛ける`,S.x,0,{tap:1});S.next="ph";S.ph=1;return}
   S.x=Math.min(95,S.x+22+R()*16);S.y=R()<.5?2:68;add("pen",att,()=>`${tm[d].a}の反則。${tm[att].a}はタッチへ、${S.x>=88?"ゴール前":S.x>50?"敵陣":"自陣"}ラインアウト`);S.next="lo"};
  const scrum=()=>{const s=S.s,d=1-s,df=(st[s].s-st[d].s);tick(48);const r=R(),pw=.10+.012*df,pl=.055-.008*df;
@@ -121,7 +121,7 @@ function play(o,R,log,from,snap){
   if(snap&&S.t>=mk){snap(S,mk);mk+=300}
   const end=S.half*2400;
   if(S.t>=end&&(S.dead||S.next!="ph"&&S.next!="lo"||S.t>end+240)){S.dead=0;if(S.half==2)break;S.half=2;S.t=2400;S.card=S.card.map(a=>a.map(z=>z));S.s=1-S.first;S.next="ko";S.y=35;add("half",0,()=>`前半終了 ${tm[0].a} ${S.sc[0]} - ${S.sc[1]} ${tm[1].a}`,50);continue}
-  if(S.next=="ko"){tick(26);S.y=35;S.x=20+R()*18;S.ph=0;S.next="ph";const s=S.s;add("ko",s,()=>`キックオフ。${tm[s].a}がキャッチ`);if(R()<.09){flip();add("ko",1-s,()=>`${tm[1-s].a}が競り合いで確保！`,S.x,0,{won:1})}}
+  if(S.next=="ko"){tick(26);S.y=35;S.x=20+R()*18;S.ph=0;S.next="ph";const s=S.s;add("ko",s,()=>`${tm[1-s].a}のドロップキックでキックオフ。${tm[s].a}がキャッチ`);if(R()<.09){flip();add("ko",1-s,()=>`${tm[1-s].a}が競り合いで確保！`,S.x,0,{won:1})}}
   else if(S.next=="sc")scrum();else if(S.next=="lo")lineout();else phase()}
  if(log)ev.push({m:{},t:S.t,s:0,k:"end",txt:`試合終了 ${tm[0].n} ${S.sc[0]} - ${S.sc[1]} ${tm[1].n}`,x:50,y:35,sc:[...S.sc],half:2});
  return{sc:S.sc,tr:S.tr,ev,st:stt}}
