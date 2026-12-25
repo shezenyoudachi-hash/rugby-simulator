@@ -56,8 +56,9 @@ function play(o,R,log,from,snap){
  const gone=[{},{}],al=(i,n)=>{for(let q=0;q<15&&log&&gone[i][n]>S.t;q++)n=n==15?11:n==10?12:n+1;return n};
  const P=(i,n)=>{n=al(i,n);const m=on[i][n];return m<0?{n:n,nm:"代役の"+POS[n]}:tm[i].r[m]},nm=(i,n)=>{const p=P(i,n);return`${tm[i].a} ${p.n}番 ${p.nm}`};
  const N=()=>{let u=0;for(let i=0;i<6;i++)u+=R();return(u-3)*1.414};
- const pk=(i,w)=>al(i,pick(w)),pick=w=>{let s=0;for(let i=1;i<16;i++)s+=w[i];s*=R();for(let i=1;i<16;i++)if((s-=w[i])<0)return i;return 15};
- const add=(k,s,txt,x,sub,m)=>{if(log)ev.push({m:m||{},t:S.t,s,k,txt:txt(),x:x==null?S.x:x,y:S.y,sc:[...S.sc],half:S.half,sub:sub||0})};
+ // 直前に倒れた選手がすぐ起きて受けないよう、同じ役割の別の選手に替える
+ const lw=[0,0],SW=[0,3,7,1,5,4,7,6,6,8,12,13,13,12,13,12],frs=(i,n)=>log&&n==lw[i]?al(i,SW[n]):n,pk=(i,w)=>frs(i,al(i,pick(w))),pick=w=>{let s=0;for(let i=1;i<16;i++)s+=w[i];s*=R();for(let i=1;i<16;i++)if((s-=w[i])<0)return i;return 15};
+ const add=(k,s,txt,x,sub,m)=>{if(log&&!["info","yel","red"].includes(k)){lw[0]=lw[1]=0;if(k=="ph"||k=="br")lw[s]=m&&m.w||0}if(log)ev.push({m:m||{},t:S.t,s,k,txt:txt(),x:x==null?S.x:x,y:S.y,sc:[...S.sc],half:S.half,sub:sub||0})};
  const eff=s=>{let e=o.E[s]+(S.half==2?3.6:-3.6);const d=1-s;e-=6.5*(S.card[s].length+S.red[s]);e+=6.5*(S.card[d].length+S.red[d]);return e};
  const lat=()=>{S.y=8+R()*54};
  let subT=log?SUBS.map(()=>[2880+R()*1500,2880+R()*1500]):null,mk=0;
@@ -103,8 +104,8 @@ function play(o,R,log,from,snap){
   // 外へ回したときの約4割はWTBまで届く。14番は攻める方向に向かって右、11番は左
   const wg=R()<(wide?.4:0),wn=wingAt(op),ed=3+R()*3.5,ye=op>0?70-ed:ed;
   const c=(.0268+(A.t-5)*.0014+(wide?(A.w-5)*.0012:0))*pt*(1+.05*Math.min(9,Math.max(0,S.ph-1)))*f*W.b;
-  if(r<c){const w=wg?wn:pick(wide?OUTW:INW),g=11+R()*R()*52,q9=R(),bt=wg?(q9<.84?"wide":q9<.93?"in":"off"):wide?(q9<.5?"wide":q9<.78?"in":q9<.9?"off":"solo"):(q9<.45?"in":q9<.8?"off":"solo");if(log){stt[s].br++;stt[s].m+=Math.min(g,dist)}if(wg&&bt=="wide")S.y=ye;else if(wide)S.y=cl2(S.y+op*(14+R()*16));else S.y=cl2(S.y+N()*5);if(g>=dist||(dist-g<9&&R()<.42)){return doTry(dist>45?`が${Math.round(dist)}mを独走！`:{wide:"が外の数的優位を走り切る",in:"が内返しを受けて抜け出す",off:"がオフロードをつないで走り切る",solo:"が個人技で走り切る"}[bt],w,bt,S.ph)}S.x+=g;const S0=S.ph;S.ph=0;add("br",s,()=>`${S0>3?S0+"次攻撃、":""}${nm(s,w)}が${{wide:"外の余りを突いて",in:"内返しで",off:"オフロードを受けて",solo:"タックルを外して"}[bt]}ラインブレイク！ ${Math.round(g)}m前進`,S.x,0,{w:al(s,w),g,bt});S.next="ph";return}
-  if(S.x>90){const q=(.13+(A.m+A.s-10)*.004)*f;if(R()<q){lat();let w=R()<.62?pick([0,6,6,6,5,5,6,6,10,3,1,0,2,1,0,0]):pick(TW);if(w==11||w==14){w=wn;S.y=ye}return doTry(w<9?"がゴール前でねじ込む":"が外を回って仕留める",w,w<9?0:"wide",S.ph)}S.x=Math.min(98.5,Math.max(88,S.x+(R()-.42)*3));S.y=Math.max(6,Math.min(64,S.y+N()*7));if(log){const w=pk(s,INW);add("ph",s,()=>R()<.5?`ゴール前、${tm[s].a}の${S.ph}フェーズ目`:"",S.x,0,{w})};return}
+  if(r<c){const w=wg?wn:frs(s,pick(wide?OUTW:INW)),g=11+R()*R()*52,q9=R(),bt=wg?(q9<.84?"wide":q9<.93?"in":"off"):wide?(q9<.5?"wide":q9<.78?"in":q9<.9?"off":"solo"):(q9<.45?"in":q9<.8?"off":"solo");if(log){stt[s].br++;stt[s].m+=Math.min(g,dist)}if(wg&&bt=="wide")S.y=ye;else if(wide)S.y=cl2(S.y+op*(14+R()*16));else S.y=cl2(S.y+N()*5);if(g>=dist||(dist-g<9&&R()<.42)){return doTry(dist>45?`が${Math.round(dist)}mを独走！`:{wide:"が外の数的優位を走り切る",in:"が内返しを受けて抜け出す",off:"がオフロードをつないで走り切る",solo:"が個人技で走り切る"}[bt],w,bt,S.ph)}S.x+=g;const S0=S.ph;S.ph=0;add("br",s,()=>`${S0>3?S0+"次攻撃、":""}${nm(s,w)}が${{wide:"外の余りを突いて",in:"内返しで",off:"オフロードを受けて",solo:"タックルを外して"}[bt]}ラインブレイク！ ${Math.round(g)}m前進`,S.x,0,{w:al(s,w),g,bt});S.next="ph";return}
+  if(S.x>90){const q=(.13+(A.m+A.s-10)*.004)*f;if(R()<q){lat();let w=R()<.62?pick([0,6,6,6,5,5,6,6,10,3,1,0,2,1,0,0]):pick(TW);if(w==11||w==14){w=wn;S.y=ye}else w=frs(s,w);return doTry(w<9?"がゴール前でねじ込む":"が外を回って仕留める",w,w<9?0:"wide",S.ph)}S.x=Math.min(98.5,Math.max(88,S.x+(R()-.42)*3));S.y=Math.max(6,Math.min(64,S.y+N()*7));if(log){const w=pk(s,INW);add("ph",s,()=>R()<.5?`ゴール前、${tm[s].a}の${S.ph}フェーズ目`:"",S.x,0,{w})};return}
   if(wg){const z=R(),fw=(g,y)=>{S.x=Math.max(3,Math.min(97,S.x+g));S.y=y;if(log&&g>0)stt[s].m+=g};
    // ライン際を走る。1割ほどはタッチに押し出される
    if(z<.46){const g=3.6+E*.055+N()*3.6;fw(g,ye);if(R()<.1){add("ph",s,()=>`${nm(s,wn)}がライン際を攻めるが、タッチに押し出される`,S.x,0,{w:al(s,wn),g,wp:"line",out:1});S.y=op>0?68:2;flip();S.next="lo";return}add("ph",s,()=>`${nm(s,wn)}がライン際を走る`,S.x,0,{w:al(s,wn),g,wp:"line"});return}
